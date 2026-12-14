@@ -1,58 +1,117 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 270" width="100%" role="img" aria-label="Simulation animee du systeme de surveillance Five Nights at Fabron">
-  <rect width="920" height="270" rx="14" fill="#090d16" stroke="#1e293b" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 290" width="100%" role="img" aria-label="Moniteur de surveillance corrompu — Five Nights at Fabron">
+  <defs>
+    <pattern id="gridDark" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1f090d" stroke-width="0.8"/>
+    </pattern>
+    <pattern id="crtLines2" width="8" height="4" patternUnits="userSpaceOnUse">
+      <rect width="8" height="2" fill="#000000" fill-opacity="0.42"/>
+      <rect y="2" width="8" height="2" fill="#ffffff" fill-opacity="0.015"/>
+    </pattern>
+  </defs>
 
-  <!-- Left: Live campus camera map -->
-  <rect x="24" y="24" width="420" height="222" rx="10" fill="#050811" stroke="#334155"/>
-  <text x="42" y="50" font-family="ui-monospace, monospace" font-weight="700" font-size="13" fill="#4ade80">RESEAU CAMERAS CAMPUS FABRON (11 SALLES)</text>
+  <rect width="920" height="290" rx="14" fill="#040205" stroke="#7f1d1d" stroke-width="1.6"/>
 
-  <!-- Map path lines -->
-  <polyline points="88,100 184,100 280,100 376,100 376,184 220,184 88,184" fill="none" stroke="#1e293b" stroke-width="3"/>
+  <!-- Left HUD: Stalking Radar Map -->
+  <g transform="translate(22, 20)">
+    <rect width="462" height="250" rx="10" fill="#050307" stroke="#450a0a" stroke-width="1.2"/>
+    <rect width="462" height="250" rx="10" fill="url(#gridDark)"/>
 
-  <rect x="58" y="82" width="60" height="36" rx="6" fill="#0f172a" stroke="#38bdf8"/>
-  <text x="88" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#7dd3fc">EXT_03</text>
+    <circle cx="22" cy="24" r="5" fill="#ef4444">
+      <animate attributeName="opacity" values="1;0.1;1" dur="0.7s" repeatCount="indefinite"/>
+    </circle>
+    <text x="34" y="28" font-family="ui-monospace, Consolas, monospace" font-weight="700" font-size="12" fill="#fca5a5">FLUX CCTV // BATIMENT FABRON (11 CAMERAS)</text>
 
-  <rect x="154" y="82" width="60" height="36" rx="6" fill="#0f172a" stroke="#334155"/>
-  <text x="184" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#94a3b8">EXT_02</text>
+    <!-- Corridor links -->
+    <polyline points="68,84 164,84 260,84 366,84 366,180 230,180 68,180" fill="none" stroke="#3f1016" stroke-width="3.5"/>
+    <line x1="164" y1="84" x2="164" y2="180" stroke="#3f1016" stroke-width="3"/>
 
-  <rect x="250" y="82" width="60" height="36" rx="6" fill="#0f172a" stroke="#334155"/>
-  <text x="280" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#94a3b8">INT_03</text>
+    <!-- Room Nodes -->
+    <rect x="36" y="64" width="64" height="36" rx="5" fill="#0b0810" stroke="#38bdf8" stroke-opacity="0.7"/>
+    <text x="68" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#7dd3fc">EXT_03</text>
 
-  <rect x="346" y="82" width="60" height="36" rx="6" fill="#0f172a" stroke="#f59e0b"/>
-  <text x="376" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#fbbf24">INT_01</text>
+    <rect x="132" y="64" width="64" height="36" rx="5" fill="#0b0810" stroke="#4b5563"/>
+    <text x="164" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#9ca3af">EXT_02</text>
 
-  <rect x="346" y="166" width="60" height="36" rx="6" fill="#0f172a" stroke="#334155"/>
-  <text x="376" y="188" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#94a3b8">ESC_01</text>
+    <rect x="228" y="64" width="64" height="36" rx="5" fill="#0b0810" stroke="#4b5563"/>
+    <text x="260" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#9ca3af">INT_03</text>
 
-  <rect x="186" y="166" width="76" height="36" rx="6" fill="#172554" stroke="#60a5fa" stroke-width="1.5"/>
-  <text x="224" y="188" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="11" fill="#ffffff">BUREAU</text>
+    <!-- INT_01 Server Room flickering alert -->
+    <rect x="334" y="64" width="64" height="36" rx="5" fill="#2a080d" stroke="#ef4444" stroke-width="1.5">
+      <animate attributeName="stroke-opacity" values="0.3;1;0.2;1" dur="1s" repeatCount="indefinite"/>
+    </rect>
+    <text x="366" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="10.5" fill="#fecaca">INT_01 !!</text>
 
-  <rect x="58" y="166" width="60" height="36" rx="6" fill="#0f172a" stroke="#ef4444"/>
-  <text x="88" y="188" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#fca5a5">INT_04</text>
+    <rect x="334" y="162" width="64" height="36" rx="5" fill="#0b0810" stroke="#4b5563"/>
+    <text x="366" y="184" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#9ca3af">ESC_01</text>
 
-  <!-- Animated Bluebear dot moving -->
-  <circle r="7" fill="#38bdf8">
-    <animateMotion dur="5s" repeatCount="indefinite" path="M88,100 L184,100 L280,100 L376,100 L376,184 L264,184"/>
-  </circle>
-  <!-- Animated Redbear dot moving -->
-  <circle r="7" fill="#ef4444">
-    <animateMotion dur="6s" repeatCount="indefinite" path="M88,100 L184,100 L184,184 L88,184 L184,184"/>
-  </circle>
+    <rect x="36" y="162" width="64" height="36" rx="5" fill="#1d070b" stroke="#f87171"/>
+    <text x="68" y="184" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#fca5a5">INT_04</text>
 
-  <text x="42" y="232" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">● Bluebear (porte droite)   ● Redbear (porte gauche)</text>
+    <!-- PLAYER OFFICE -->
+    <rect x="180" y="160" width="98" height="40" rx="6" fill="#1e0a0e" stroke="#ef4444" stroke-width="2"/>
+    <text x="229" y="177" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="11" fill="#ffffff">VOUS (BUREAU)</text>
+    <text x="229" y="192" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#fca5a5">2 PORTES · 1 FENETRE</text>
 
-  <!-- Right: Server-Authoritative Telemetry -->
-  <rect x="468" y="24" width="428" height="222" rx="10" fill="#050811" stroke="#ef4444" stroke-opacity="0.4"/>
-  <text x="488" y="50" font-family="ui-monospace, monospace" font-weight="700" font-size="13" fill="#f87171">MOTEUR SPRING BOOT · POLLING /api/game/state</text>
+    <!-- Stalking Entities Moving Along Corridors -->
+    <circle r="7" fill="#38bdf8" stroke="#ffffff" stroke-width="1">
+      <animateMotion dur="5.2s" repeatCount="indefinite" path="M68,84 L164,84 L260,84 L366,84 L366,180 L282,180"/>
+    </circle>
+    <circle r="7.5" fill="#ef4444" stroke="#fca5a5" stroke-width="1.2">
+      <animateMotion dur="4.1s" repeatCount="indefinite" path="M68,84 L164,84 L164,180 L68,180 L176,180"/>
+    </circle>
 
-  <text x="488" y="84" font-family="ui-monospace, monospace" font-size="12" fill="#cbd5e1">Porte Gauche  : <tspan fill="#4ade80">OUVERTE</tspan></text>
-  <text x="488" y="108" font-family="ui-monospace, monospace" font-size="12" fill="#cbd5e1">Porte Droite  : <tspan fill="#fbbf24">FERMEE (securisee)</tspan></text>
-  <text x="488" y="132" font-family="ui-monospace, monospace" font-size="12" fill="#cbd5e1">Fenetre       : <tspan fill="#38bdf8">SURVEILLEE (Burncap)</tspan></text>
-  <text x="488" y="156" font-family="ui-monospace, monospace" font-size="12" fill="#cbd5e1">Securite JWT  : <tspan fill="#a78bfa">HMAC256 (@Value env)</tspan></text>
+    <!-- GoldenFabron hallucination blip INSIDE office -->
+    <circle cx="229" cy="180" r="14" fill="none" stroke="#facc15" stroke-width="2" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;0;0;0" dur="3.8s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="8;26;12" dur="3.8s" repeatCount="indefinite"/>
+    </circle>
 
-  <text x="488" y="190" font-family="ui-monospace, monospace" font-size="12" fill="#f87171">Surchauffe Bureau</text>
-  <rect x="488" y="200" width="384" height="18" rx="5" fill="#1e293b"/>
-  <rect x="488" y="200" width="210" height="18" rx="5" fill="#f59e0b">
-    <animate attributeName="width" values="120;310;180;120" dur="5.5s" repeatCount="indefinite"/>
-  </rect>
-  <text x="488" y="236" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">A 100% -> Blackout total -> Survie critique jusqu'a 06:00 AM</text>
+    <text x="231" y="229" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-weight="700" font-size="11" fill="#ef4444">
+      INTRUSION IMMINENTE · ONEEYED &amp; REDBEAR AUX PORTES
+      <animate attributeName="opacity" values="1;0.25;1" dur="0.9s" repeatCount="indefinite"/>
+    </text>
+  </g>
+
+  <!-- Right HUD: Thermal Failure + Defense State -->
+  <g transform="translate(504, 20)">
+    <rect width="394" height="250" rx="10" fill="#050307" stroke="#450a0a" stroke-width="1.2"/>
+    <text x="20" y="30" font-family="ui-monospace, Consolas, monospace" font-weight="700" font-size="12" fill="#f87171">TELEMETRIE SURVIE // NUIT 5</text>
+
+    <!-- Thermal Gauge -->
+    <text x="20" y="60" font-family="ui-monospace, monospace" font-size="11" fill="#e2e8f0">CHALEUR SERVEURS (DISJONCTEUR A 100%)</text>
+    <rect x="20" y="68" width="354" height="18" rx="4" fill="#1c0d11" stroke="#7f1d1d"/>
+    <rect x="22" y="70" width="334" height="14" rx="3" fill="#dc2626">
+      <animate attributeName="width" values="230;346;295;350;260" dur="3.5s" repeatCount="indefinite"/>
+    </rect>
+    <text x="368" y="81" text-anchor="end" font-family="ui-monospace, monospace" font-weight="700" font-size="10" fill="#ffffff">98% CRITIQUE</text>
+
+    <!-- Battery / Blackout Countdown -->
+    <text x="20" y="112" font-family="ui-monospace, monospace" font-size="11" fill="#e2e8f0">ALIMENTATION DE SECOURS</text>
+    <rect x="20" y="120" width="354" height="14" rx="4" fill="#141824" stroke="#334155"/>
+    <rect x="22" y="122" width="44" height="10" rx="3" fill="#f59e0b">
+      <animate attributeName="width" values="92;14;48;8" dur="5s" repeatCount="indefinite"/>
+      <animate attributeName="fill" values="#f59e0b;#ef4444;#f59e0b;#ef4444" dur="2.5s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- Perimeter Cards -->
+    <g transform="translate(20, 150)">
+      <rect width="168" height="44" rx="6" fill="#2a080d" stroke="#ef4444"/>
+      <text x="12" y="18" font-family="ui-monospace, monospace" font-weight="700" font-size="10.5" fill="#fca5a5">PORTE GAUCHE</text>
+      <text x="12" y="34" font-family="ui-monospace, monospace" font-size="10" fill="#ef4444">OUVERTE // REDBEAR ICI</text>
+
+      <rect x="184" width="170" height="44" rx="6" fill="#0c1914" stroke="#22c55e" stroke-opacity="0.7"/>
+      <text x="196" y="18" font-family="ui-monospace, monospace" font-weight="700" font-size="10.5" fill="#86efac">PORTE DROITE</text>
+      <text x="196" y="34" font-family="ui-monospace, monospace" font-size="10" fill="#4ade80">VERROUILLEE (+22°C/s)</text>
+    </g>
+
+    <!-- Server Tick & Jumpscare Alert -->
+    <rect x="20" y="206" width="354" height="30" rx="6" fill="#450a0a" stroke="#dc2626">
+      <animate attributeName="fill-opacity" values="0.45;0.95;0.45" dur="1.1s" repeatCount="indefinite"/>
+    </rect>
+    <text x="197" y="225" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-weight="700" font-size="11" fill="#fecaca">
+      GET /api/game/state · 200 OK · NE FERMEZ PAS LES YEUX
+    </text>
+  </g>
+
+  <rect width="920" height="290" rx="14" fill="url(#crtLines2)" pointer-events="none"/>
 </svg>
