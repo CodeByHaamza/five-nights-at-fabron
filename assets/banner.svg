@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 230" width="100%" role="img" aria-label="Five Nights at Fabron — Jeu de survie client-serveur Spring Boot et JS (BUT 2)">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050509"/>
+      <stop offset="50%" stop-color="#14080d"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="920" height="230" rx="16" fill="url(#bg)" stroke="#7f1d1d" stroke-width="1.5"/>
+
+  <!-- Left: Blinking REC security camera indicator -->
+  <g transform="translate(52, 54)">
+    <rect width="118" height="122" rx="10" fill="#0b0f19" stroke="#334155"/>
+    <circle cx="24" cy="24" r="6" fill="#ef4444">
+      <animate attributeName="opacity" values="1;0.15;1" dur="1.2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="38" y="28" font-family="ui-monospace, monospace" font-weight="700" font-size="11.5" fill="#fca5a5">REC CAM_01</text>
+    <text x="16" y="56" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">SERVEURS</text>
+    <text x="16" y="76" font-family="ui-monospace, monospace" font-size="11" fill="#4ade80">03:00 AM</text>
+    <rect x="16" y="92" width="86" height="14" rx="3" fill="#1e293b"/>
+    <rect x="16" y="92" width="54" height="14" rx="3" fill="#f59e0b">
+      <animate attributeName="width" values="36;78;36" dur="4s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <!-- Right: Animated flashlight beam & animatronic eyes -->
+  <g transform="translate(750, 54)">
+    <rect width="118" height="122" rx="10" fill="#0b0f19" stroke="#334155"/>
+    <circle cx="42" cy="54" r="5" fill="#38bdf8">
+      <animate attributeName="opacity" values="1;0.2;1;1;0.1;1" dur="3.4s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="76" cy="54" r="5" fill="#38bdf8">
+      <animate attributeName="opacity" values="1;0.2;1;1;0.1;1" dur="3.4s" repeatCount="indefinite"/>
+    </circle>
+    <text x="59" y="98" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#94a3b8">SALLE FABRON</text>
+  </g>
+
+  <rect x="190" y="32" width="540" height="166" rx="14" fill="#07090f" fill-opacity="0.9" stroke="#ef4444" stroke-opacity="0.4" stroke-width="1.2"/>
+  <text x="460" y="68" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" letter-spacing="3" fill="#f87171">BUT INFORMATIQUE 2 · PROJET CLIENT-SERVEUR</text>
+  <text x="460" y="114" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-weight="800" font-size="36" fill="url(#titleGrad)">FIVE NIGHTS AT FABRON</text>
+  <text x="460" y="146" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#e2e8f0">Java 17 · Spring Boot 3.2 · JWT · Vanilla JS · MariaDB · Docker</text>
+
+  <g transform="translate(232,164)">
+    <rect x="0" y="0" width="142" height="22" rx="6" fill="#450a0a" stroke="#ef4444" stroke-opacity="0.6"/>
+    <text x="71" y="15" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#fecaca">Server-Authoritative</text>
+    <rect x="156" y="0" width="134" height="22" rx="6" fill="#083344" stroke="#38bdf8" stroke-opacity="0.6"/>
+    <text x="223" y="15" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#bae6fd">4 Animatroniques IA</text>
+    <rect x="304" y="0" width="152" height="22" rx="6" fill="#14532d" stroke="#22c55e" stroke-opacity="0.6"/>
+    <text x="380" y="15" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#bbf7d0">JUnit 5 + H2 + Docker</text>
+  </g>
+</svg>

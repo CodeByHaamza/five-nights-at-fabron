@@ -38,7 +38,7 @@ public class SecurityConfig {
             
             .authorizeHttpRequests(auth -> auth
                 // Autorise l'accès public (sans être connecté) à ces routes spécifiques
-                .requestMatchers("/api/leaderboard", "/api/auth/**", "/api/game/**").permitAll()
+                .requestMatchers("/api/health", "/api/leaderboard", "/api/auth/**", "/api/game/**").permitAll()
                 
                 // Toutes les autres requêtes nécessitent d'être authentifié
                 .anyRequest().authenticated()

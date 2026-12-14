@@ -38,8 +38,12 @@ public class AuthController {
      */
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody AuthRequest request) {
+        if (request == null || request.username() == null || request.username().isBlank()
+                || request.password() == null || request.password().length() < 4) {
+            return ResponseEntity.badRequest().body("Pseudo requis et mot de passe d'au moins 4 caractères.");
+        }
         // 1. Vérification si l'utilisateur existe déjà
-        if (playerRepository.findByUsername(request.username()).isPresent()) {
+        if (playerRepository.findByUsername(request.username().trim()).isPresent()) {
             return ResponseEntity.badRequest().body("Nom d'utilisateur déjà pris !");
         }
         

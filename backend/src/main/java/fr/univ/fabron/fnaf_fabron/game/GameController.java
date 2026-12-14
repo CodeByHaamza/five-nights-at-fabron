@@ -128,7 +128,8 @@ public class GameController {
             session.setActive(false);
             gameSessionRepository.save(session);
             
-            Score score = scoreRepository.findById(player.getId()).orElseThrow();
+            Score score = scoreRepository.findById(player.getId())
+                    .orElseThrow(() -> new IllegalStateException("Score introuvable pour le joueur " + player.getUsername()));
             
             int runScore = player.getCurrentNight() * 1000;
             if (runScore > score.getScoreValue()) {
@@ -240,7 +241,7 @@ public class GameController {
             return ResponseEntity.status(403).body("Accès refusé. Réservé aux développeurs.");
         }
 
-        int targetNight = request.getOrDefault("night", 1);
+        int targetNight = Math.max(1, Math.min(request.getOrDefault("night", 1), 10));
         
         // On force la nuit du joueur
         player.setCurrentNight(targetNight);

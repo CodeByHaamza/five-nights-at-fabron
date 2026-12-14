@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 270" width="100%" role="img" aria-label="Simulation animee du systeme de surveillance Five Nights at Fabron">
+  <rect width="920" height="270" rx="14" fill="#090d16" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Left: Live campus camera map -->
+  <rect x="24" y="24" width="420" height="222" rx="10" fill="#050811" stroke="#334155"/>
+  <text x="42" y="50" font-family="ui-monospace, monospace" font-weight="700" font-size="13" fill="#4ade80">RESEAU CAMERAS CAMPUS FABRON (11 SALLES)</text>
+
+  <!-- Map path lines -->
+  <polyline points="88,100 184,100 280,100 376,100 376,184 220,184 88,184" fill="none" stroke="#1e293b" stroke-width="3"/>
+
+  <rect x="58" y="82" width="60" height="36" rx="6" fill="#0f172a" stroke="#38bdf8"/>
+  <text x="88" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#7dd3fc">EXT_03</text>
+
+  <rect x="154" y="82" width="60" height="36" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text x="184" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#94a3b8">EXT_02</text>
+
+  <rect x="250" y="82" width="60" height="36" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text x="280" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#94a3b8">INT_03</text>
+
+  <rect x="346" y="82" width="60" height="36" rx="6" fill="#0f172a" stroke="#f59e0b"/>
+  <text x="376" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#fbbf24">INT_01</text>
+
+  <rect x="346" y="166" width="60" height="36" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text x="376" y="188" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#94a3b8">ESC_01</text>
+
+  <rect x="186" y="166" width="76" height="36" rx="6" fill="#172554" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="224" y="188" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="11" fill="#ffffff">BUREAU</text>
+
+  <rect x="58" y="166" width="60" height="36" rx="6" fill="#0f172a" stroke="#ef4444"/>
+  <text x="88" y="188" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#fca5a5">INT_04</text>
+
+  <!-- Animated Bluebear dot moving -->
+  <circle r="7" fill="#38bdf8">
+    <animateMotion dur="5s" repeatCount="indefinite" path="M88,100 L184,100 L280,100 L376,100 L376,184 L264,184"/>
+  </circle>
+  <!-- Animated Redbear dot moving -->
+  <circle r="7" fill="#ef4444">
+    <animateMotion dur="6s" repeatCount="indefinite" path="M88,100 L184,100 L184,184 L88,184 L184,184"/>
+  </circle>
+
+  <text x="42" y="232" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">● Bluebear (porte droite)   ● Redbear (porte gauche)</text>
+
+  <!-- Right: Server-Authoritative Telemetry -->
+  <rect x="468" y="24" width="428" height="222" rx="10" fill="#050811" stroke="#ef4444" stroke-opacity="0.4"/>
+  <text x="488" y="50" font-family="ui-monospace, monospace" font-weight="700" font-size="13" fill="#f87171">MOTEUR SPRING BOOT · POLLING /api/game/state</text>
+
+  <text x="488" y="84" font-family="ui-monospace, monospace" font-size="12" fill="#cbd5e1">Porte Gauche  : <tspan fill="#4ade80">OUVERTE</tspan></text>
+  <text x="488" y="108" font-family="ui-monospace, monospace" font-size="12" fill="#cbd5e1">Porte Droite  : <tspan fill="#fbbf24">FERMEE (securisee)</tspan></text>
+  <text x="488" y="132" font-family="ui-monospace, monospace" font-size="12" fill="#cbd5e1">Fenetre       : <tspan fill="#38bdf8">SURVEILLEE (Burncap)</tspan></text>
+  <text x="488" y="156" font-family="ui-monospace, monospace" font-size="12" fill="#cbd5e1">Securite JWT  : <tspan fill="#a78bfa">HMAC256 (@Value env)</tspan></text>
+
+  <text x="488" y="190" font-family="ui-monospace, monospace" font-size="12" fill="#f87171">Surchauffe Bureau</text>
+  <rect x="488" y="200" width="384" height="18" rx="5" fill="#1e293b"/>
+  <rect x="488" y="200" width="210" height="18" rx="5" fill="#f59e0b">
+    <animate attributeName="width" values="120;310;180;120" dur="5.5s" repeatCount="indefinite"/>
+  </rect>
+  <text x="488" y="236" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">A 100% -> Blackout total -> Survie critique jusqu'a 06:00 AM</text>
+</svg>

@@ -1,9 +1,10 @@
 package fr.univ.fabron.fnaf_fabron.game;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Représente l'état instantané d'une partie (portes, caméras, monstres).
@@ -17,10 +18,10 @@ public class GameState {
     private boolean gameOver = false;
     private String jumpscareAnimatronic = null;
     
-    private Map<String, Animatronic> animatronics = new HashMap<>();
-    
+    private final Map<String, Animatronic> animatronics = new ConcurrentHashMap<>();
+
     /** File d'attente des événements sonores à renvoyer au Front-end. */
-    private List<String> events = new ArrayList<>(); 
+    private final List<String> events = Collections.synchronizedList(new ArrayList<>());
 
     public GameState(int nightLevel) {
         // QDev : Cette instanciation "en dur" viole le principe Ouvert/Fermé (SOLID).
@@ -65,9 +66,11 @@ public class GameState {
     public void triggerEvent(String eventName) { events.add(eventName); }
 
     public List<String> consumeEvents() {
-        List<String> copy = new ArrayList<>(events);
-        events.clear();
-        return copy;
+        synchronized (events) {
+            List<String> copy = new ArrayList<>(events);
+            events.clear();
+            return copy;
+        }
     }
 
     // --- Getters / Setters ---

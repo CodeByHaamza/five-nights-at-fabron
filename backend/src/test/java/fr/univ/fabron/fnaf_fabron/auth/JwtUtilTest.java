@@ -1,5 +1,6 @@
 package fr.univ.fabron.fnaf_fabron.auth;
 
+import com.auth0.jwt.exceptions.JWTVerificationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,23 +13,25 @@ class JwtUtilTest {
 
     @BeforeEach
     void setUp() {
-        jwtUtil = new JwtUtil();
+        jwtUtil = new JwtUtil("test-secret-key-2026");
     }
 
     @Test
     @DisplayName("Doit générer un token valide qui contient le bon nom d'utilisateur")
     void shouldGenerateAndReadToken() {
-        // Arrange
         String username = "Hamza";
-
-        // Act
         String token = jwtUtil.generateToken(username);
 
-        // Assert
         assertNotNull(token, "Le token ne doit pas être nul");
-        
-        // Vérifie qu'on arrive bien à extraire le nom "Hamza" de ce token
-        String extractedUsername = jwtUtil.getUsername(token);
-        assertEquals(username, extractedUsername, "Le nom extrait doit correspondre au nom d'origine");
+        assertEquals(username, jwtUtil.getUsername(token));
+    }
+
+    @Test
+    @DisplayName("Doit rejeter un token signé avec un autre secret")
+    void shouldRejectTamperedOrForeignToken() {
+        JwtUtil otherUtil = new JwtUtil("other-secret-key");
+        String foreignToken = otherUtil.generateToken("Hamza");
+
+        assertThrows(JWTVerificationException.class, () -> jwtUtil.getUsername(foreignToken));
     }
 }

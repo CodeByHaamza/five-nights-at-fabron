@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Build & Tests JUnit 5 (Spring Boot 3.2)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Executer la suite de tests JUnit 5 (H2 in-memory)
+        run: |
+          chmod +x mvnw
+          ./mvnw test -B
+
+  sql-check:
+    name: Validation schema MariaDB
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: fnaf_fabron
+          MARIADB_USER: fnaf_user
+          MARIADB_PASSWORD: fnaf_password
+          MARIADB_ROOT_PASSWORD: root_secret
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Importer backend/sql/init_database.sql
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends mariadb-client
+          mariadb --protocol=tcp -h 127.0.0.1 -u fnaf_user -pfnaf_password fnaf_fabron < backend/sql/init_database.sql
+
+  docker:
+    name: Build Docker Image Backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image Docker backend
+        run: docker build -t fnaf-fabron-backend:ci ./backend

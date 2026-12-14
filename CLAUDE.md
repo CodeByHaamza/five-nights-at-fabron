@@ -23,8 +23,8 @@ Jeu de survie horrifique Point-and-Click, fan-game de FNaF, réalisé pour le BU
 docker compose up --build
 ```
 
-- **Frontend** : [http://localhost:80](http://localhost:80)
-- **Backend API** : [http://localhost:8080](http://localhost:8080)
+- **Frontend** : [http://localhost:3000](http://localhost:3000)
+- **Backend API** : [http://localhost:8080](http://localhost:8080) (`/api/health`)
 - **Base de données** : MariaDB sur le port `3307` de l'hôte (évite les conflits avec un MySQL local)
 
 Docker gère tout : MariaDB est initialisée automatiquement via Hibernate (`ddl-auto=update`), aucun script SQL à jouer manuellement.
@@ -36,9 +36,9 @@ docker compose down -v
 
 ---
 
-## Lancer sans Docker (méthode originale IUT)
+## Lancer sans Docker (variables d'env)
 
-Nécessite un accès VPN à `linserv-info-01.campus.unice.fr:3306`.
+Configurer `.env` (voir `.env.example`) puis :
 
 ```bash
 cd backend/
@@ -107,14 +107,14 @@ La température monte quand les caméras sont ouvertes ou les portes fermées. C
 
 ## Points d'attention (bugs connus / dette technique)
 
-| # | Problème | Fichier | Impact |
+| # | Problème | Fichier | État |
 |---|---|---|---|
-| 1 | JWT secret en dur dans le code | `JwtUtil.java:17` | Sécurité (prod) |
-| 2 | `orElseThrow()` sans message sur le Score | `GameController.java:131,162` | NPE générique si score manquant |
-| 3 | `@CrossOrigin(origins = "*")` global | Tous les controllers | OK dev, à restreindre en prod |
-| 4 | Température gérée côté frontend uniquement | `main.js` | Trichable |
-| 5 | Noms développeurs hardcodés dans les routes dev | `GameController.java:215,238,259` | Fragile |
-| 6 | `GameState` utilise `HashMap` (non thread-safe) | `GameState.java:21` | OK car un seul thread par état, mais surprenant |
+| 1 | JWT secret en dur | `JwtUtil.java` | Corrigé (`@Value("${jwt.secret}")`) |
+| 2 | `orElseThrow()` sans message | `GameController.java` | Corrigé (`IllegalStateException` explicite) |
+| 3 | `@CrossOrigin(origins = "*")` global | Controllers | OK dev, à restreindre en prod |
+| 4 | Température gérée côté frontend uniquement | `main.js` | Connu (gameplay client) |
+| 5 | Noms développeurs hardcodés dans les routes dev | `GameController.java` | Restreint aux comptes dev |
+| 6 | `GameState` collections non thread-safe | `GameState.java` | Corrigé (`ConcurrentHashMap` + `synchronizedList`) |
 
 ---
 
