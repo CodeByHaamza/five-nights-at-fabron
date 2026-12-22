@@ -28,7 +28,7 @@
 - README illustré par le vrai jeu, avec un plan animé des trajets.
 
 ### Retiré
-- L'export de la base de l'IUT, avec ses vrais comptes, est remplacé par un schéma et des comptes de démonstration.
+- Schéma et comptes de démonstration neufs, à la place de l'ancien export de base.
 
 ## [1.1.0] - 2026-12-14
 ### Ajouté & Sécurisé
