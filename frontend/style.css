@@ -449,23 +449,6 @@ body {
 .hud-time  { font-size: 5rem; font-weight: bold; text-shadow: 2px 2px 5px black; }
 .hud-night { font-size: 2.5rem; color: #cccccc; text-shadow: 1px 1px 3px black; }
 
-/* Bouton "Kill" du dev (utilisé uniquement via CSS override .dev-kill-btn) */
-.dev-kill-btn {
-    position:    absolute;
-    top:         20px; left: 20px;
-    z-index:     100;
-    padding:     10px 20px;
-    background:  darkred;
-    color:       white;
-    border:      2px solid red;
-    font-family: var(--font-main);
-    font-size:   1.5rem;
-    cursor:      pointer;
-}
-.dev-kill-btn:hover { background: red; }
-.dev-kill-btn       { top: 90px !important; } /* Décalé pour ne pas masquer l'heure */
-
-
 /* =========================================================
    --- BOUTONS DE CONTRÔLE DU BUREAU (BAS CENTRE) ---
    z-index: 80 — au-dessus de tout l'écran de jeu et des
@@ -964,13 +947,82 @@ body {
     width:  100vw; height: 100vh;
     background-color: black;
     z-index:          10000;
-    display:          none;
     opacity:          0;
-    transition:       opacity 1s ease-in-out;
+    transition:       opacity 1.5s ease-in-out;
     pointer-events:   none;
 }
 
-#fade-overlay.visible {
-    display: block;
-    opacity: 1;
+#fade-overlay.visible { opacity: 1; }
+
+
+/* =========================================================
+   --- SON, SIGNAL ET CONSIGNES ---
+========================================================= */
+#btn-mute {
+    position:    fixed;
+    bottom: 20px; left: 20px;
+    z-index:     120;
+    padding:     4px 10px;
+    font-size:   1.5rem;
+    background:  rgba(0,0,0,0.6);
+    border:      2px solid #555;
+    cursor:      pointer;
 }
+#btn-mute:hover { border-color: white; }
+
+#signal-lost { color: #ff5555; font-size: 1.8rem; animation: signal-blink 1s steps(2) infinite; }
+@keyframes signal-blink { 50% { opacity: 0.2; } }
+
+.rules             { max-width: 850px; background-color: #0a0a0a; font-size: 1.6rem; }
+.rules ul          { text-align: left; margin: 20px 0 20px 25px; }
+.rules li          { margin-bottom: 8px; }
+.keys              { margin: 0 auto; text-align: left; }
+.keys td           { padding: 4px 14px; }
+kbd {
+    font-family: var(--font-main);
+    padding:     0 8px;
+    border:      2px solid #888;
+}
+
+/* Le clavier doit pouvoir se repérer autant que la souris. */
+:focus-visible { outline: 3px solid #55ff55; outline-offset: 3px; }
+
+/* Les éclairs rouges et tremblements s'effacent pour qui a demandé moins d'animations. */
+@media (prefers-reduced-motion: reduce) {
+    .camera-effects, .static-noise, .glitch-line, #title-screen, .game-title,
+    #btn-phone.ringing, #jumpscare-container.golden-active #jumpscare-img { animation: none; }
+    #jumpscare-container.active, #jumpscare-container.redbear-active { animation: none; background: black; }
+    #jumpscare-container.active #jumpscare-img,
+    #jumpscare-container.redbear-active #jumpscare-img { animation: none; }
+}
+
+
+/* =========================================================
+   --- OUTILS DE DÉVELOPPEMENT ---
+========================================================= */
+#dev-panel { position: absolute; top: 120px; left: 20px; z-index: 1000; min-width: 220px; }
+#dev-panel, .dev-box { font-size: 1.2rem; }
+.dev-box { padding: 10px; border: 1px solid #e94560; background: rgba(10,10,20,0.93); }
+.dev-box h3 { color: #e94560; margin-bottom: 5px; }
+#dev-body   { display: flex; flex-direction: column; gap: 6px; border-top: none; }
+#dev-toggle { width: 100%; text-align: left; letter-spacing: 2px; }
+.dev-row    { display: flex; gap: 4px; }
+.dev-row .dev-btn { flex: 1; }
+.dev-field, .dev-btn {
+    padding:     4px 10px;
+    font-family: var(--font-main);
+    font-size:   1.2rem;
+    color:       #6699ff;
+    background:  #05101e;
+    border:      1px solid #2255bb;
+}
+.dev-btn            { cursor: pointer; }
+.dev-btn:disabled   { opacity: 0.3; cursor: not-allowed; }
+.dev-btn-danger     { color: #ff9999; background: #3a0000; border-color: #ff2222; }
+
+
+/* =========================================================
+   --- CHEVAUCHEMENTS ---
+========================================================= */
+.version-info { margin-left: 45px; }                          /* À côté du bouton son */
+#camera-system .bottom-controls { left: calc(50% - 280px); }  /* À gauche du plan de l'IUT */
