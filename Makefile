@@ -1,7 +1,7 @@
 .PHONY: up down test build logs clean
 
 up:
-	docker compose up --build -d
+	docker compose up --build -d --wait
 
 down:
 	docker compose down
@@ -10,6 +10,7 @@ logs:
 	docker compose logs -f
 
 test:
+	node --test frontend/tests/*.test.js
 	cd backend && ./mvnw test
 
 build:

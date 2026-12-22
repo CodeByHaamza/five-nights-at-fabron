@@ -29,7 +29,7 @@
          Affiché en haut à gauche pendant la partie (z-index: 110).
          Masqué au menu et réinitialisé à chaque nouvelle nuit.
          - #temp-bar-fill : sa largeur est mise à jour en JS (0% → 100%)
-         - Déclenche triggerBlackout() quand la barre est pleine
+         - La valeur vient du serveur : à 100 %, coupure de courant
     ====================================================== -->
     <div id="temperature-ui" class="hidden">
         <div id="temp-label">
@@ -68,6 +68,7 @@
                 </button>
 
                 <button id="btn-leaderboard" class="menu-btn">Leaderboard</button>
+                <button id="btn-rules" class="menu-btn">Consignes</button>
             </nav>
 
             <!-- Stats du joueur connecté (masqué si non connecté) -->
@@ -78,21 +79,16 @@
                 <button id="btn-logout" class="small-btn">Déconnexion</button>
             </div>
 
-            <!-- DEV TOOL : Forcer une nuit spécifique depuis l'accueil.
-                 Visible uniquement pour les comptes Hamza, Nathan, Damien. -->
-            <div id="dev-panel-title" class="hidden" style="margin-top: 20px; padding: 10px; border: 1px solid #e94560; background: rgba(10, 10, 20, 0.9);">
-                <h3 style="color: #e94560; font-family: 'VT323', monospace; margin-bottom: 5px;">DEV TOOLS (Accueil)</h3>
-                <label style="color: white; font-family: 'VT323', monospace; font-size: 1.2rem;">Aller à la Nuit :</label>
-                <input type="number" id="dev-night-input" value="1" min="1" max="10"
-                    style="width: 50px; background: #222; color: white; border: 1px solid #555; font-family: 'VT323', monospace; font-size: 1.2rem; text-align: center;">
-                <button id="btn-dev-set-night"
-                    style="background: #e94560; color: white; border: none; font-family: 'VT323', monospace; font-size: 1.2rem; cursor: pointer; padding: 2px 10px; margin-left: 10px;">
-                    Forcer &amp; Jouer
-                </button>
+            <!-- DEV TOOL : choisir sa nuit. Visible pour les comptes listés dans DEV_PLAYERS. -->
+            <div id="dev-panel-title" class="dev-box hidden">
+                <h3>DEV TOOLS (Accueil)</h3>
+                <label for="dev-night-input">Aller à la Nuit :</label>
+                <input type="number" id="dev-night-input" class="dev-field" value="1" min="1" max="10">
+                <button id="btn-dev-set-night" class="dev-btn dev-btn-danger">Forcer &amp; Jouer</button>
             </div>
 
             <div class="version-info">
-                <p>v 1.0.0</p>
+                <p>v 1.2.0</p>
                 <p>&copy;2026 Projet Universitaire</p>
             </div>
 
@@ -118,7 +114,7 @@
          Affiche une image de coupure de journal (article_intro.webp)
          avec une animation de fondu CSS de 20s.
          Le joueur peut passer avec le bouton ou attendre les 20s.
-         Géré via JS : introTimeout + btnSkipIntro.
+         Géré par showIntro() dans main.js.
     ====================================================== -->
     <main id="intro-screen" class="hidden fullscreen-overlay">
         <img src="img/ui/article_intro.webp" alt="Article Intro" id="intro-image">
@@ -134,70 +130,30 @@
     ====================================================== -->
     <main id="game-screen" class="hidden">
 
-        <!-- DEV TOOL : Panneau de contrôle en jeu (collapsible).
-             Visible uniquement pour Hamza, Nathan, Damien.
-             Permet de forcer les mouvements des animatroniques et les jumpscares. -->
-        <div id="dev-panel" class="hidden"
-            style="position: absolute; top: 100px; left: 10px; z-index: 1000; min-width: 160px; font-family: 'VT323', monospace;">
-
-            <!-- Bouton toggle pour réduire/agrandir le panel -->
-            <button id="dev-toggle" onclick="
-                const body = document.getElementById('dev-body');
-                const arrow = document.getElementById('dev-arrow');
-                const isOpen = body.style.display !== 'none';
-                body.style.display = isOpen ? 'none' : 'flex';
-                arrow.textContent = isOpen ? '▶' : '▼';
-            " style="background: #1a1a2e; border: 1px solid #e94560; color: #e94560; font-family: 'VT323', monospace; font-size: 1.1rem; padding: 5px 12px; cursor: pointer; letter-spacing: 2px; width: 100%; display: flex; align-items: center; gap: 8px;">
-                <span id="dev-arrow">▼</span> DEV TOOLS
-            </button>
-
-            <!-- Corps du panel (masquable) -->
-            <div id="dev-body"
-                style="display: flex; flex-direction: column; gap: 6px; padding: 8px; background: rgba(10, 10, 20, 0.93); border: 1px solid #e94560; border-top: none; backdrop-filter: blur(4px);">
-
-                <!-- Bouton "mourir" : appelle /api/game/gameover directement -->
-                <button id="btn-temp-die"
-                    style="background: #1e0505; border: 1px solid #cc2222; color: #ff6666; font-family: 'VT323', monospace; font-size: 1.1rem; padding: 6px 12px; cursor: pointer;">
-                    💀 Jumpscare
-                </button>
-
-                <hr style="border-color: #333; margin: 2px 0;">
-
-                <!-- Sélecteur de l'animatronique à contrôler -->
-                <select id="dev-animatronic-select"
-                    style="background: #05101e; border: 1px solid #2255bb; color: #6699ff; font-family: 'VT323', monospace; font-size: 1.1rem; padding: 4px; cursor: pointer;">
+        <!-- DEV TOOL : panneau de contrôle en jeu, visible pour les comptes listés dans DEV_PLAYERS. -->
+        <div id="dev-panel" class="hidden">
+            <button id="dev-toggle" class="dev-btn"><span id="dev-arrow">▼</span> DEV TOOLS</button>
+            <div id="dev-body" class="dev-box">
+                <button id="btn-dev-give-up" class="dev-btn dev-btn-danger">💀 Abandonner la nuit</button>
+                <select id="dev-animatronic-select" class="dev-field" aria-label="Animatronique">
                     <option value="Bluebear">Bluebear</option>
                     <option value="Redbear">Redbear</option>
                     <option value="Burncap">Burncap</option>
                     <option value="GoldenFabron">Golden Fabron</option>
                     <option value="Oneeyed">Oneeyed</option>
                 </select>
-
-                <!-- Boutons avancer / reculer d'une étape sur le parcours -->
-                <div style="display: flex; gap: 4px;">
-                    <button id="btn-dev-backward"
-                        style="flex: 1; background: #05101e; border: 1px solid #2255bb; color: #6699ff; font-family: 'VT323', monospace; font-size: 1.1rem; padding: 6px 0; cursor: pointer;">
-                        ◀ Reculer
-                    </button>
-                    <button id="btn-dev-forward"
-                        style="flex: 1; background: #05101e; border: 1px solid #2255bb; color: #6699ff; font-family: 'VT323', monospace; font-size: 1.1rem; padding: 6px 0; cursor: pointer;">
-                        Avancer ▶
-                    </button>
+                <div class="dev-row">
+                    <button id="btn-dev-backward" class="dev-btn">◀ Reculer</button>
+                    <button id="btn-dev-forward" class="dev-btn">Avancer ▶</button>
                 </div>
-
-                <!-- Forcer un jumpscare immédiat pour l'animatronique sélectionné -->
-                <button id="btn-dev-jumpscare"
-                    style="background: #3a0000; border: 1px solid #ff2222; color: #ff9999; font-family: 'VT323', monospace; font-size: 1.1rem; padding: 6px 0; cursor: pointer; margin-top: 4px;">
-                    😱 Forcer Attaque
-                </button>
-
+                <button id="btn-dev-jumpscare" class="dev-btn dev-btn-danger">😱 Forcer Attaque</button>
             </div>
         </div>
         <!-- FIN PANNEAU DEV -->
 
         <!-- Image principale du bureau. Sa src est mise à jour dynamiquement
-             par updateOfficeView() selon l'état des portes et des animatroniques. -->
-        <img id="main-view-img" src="img/office/desk/desk_open.png" alt="Bureau" class="office-bg">
+             par js/scenes.js selon l'état des portes et des animatroniques. -->
+        <img id="main-view-img" src="img/office/desk/desk_open.webp" alt="Bureau" class="office-bg">
 
         <!-- Zones cliquables invisibles superposées sur l'image du bureau.
              Leurs positions (left/top/width/height) sont définies dans style.css.
@@ -216,13 +172,14 @@
         <div class="hud-top-right">
             <div class="hud-time"><span id="in-game-hour">12</span> AM</div>
             <div class="hud-night">Night <span id="in-game-night">1</span></div>
+            <div id="signal-lost" class="hidden" role="status">SIGNAL PERDU…</div>
         </div>
 
         <!-- Boutons de contrôle du bureau (bas centre).
              Masqués quand les caméras sont ouvertes ou pendant le blackout. -->
         <div class="bottom-controls" id="office-controls">
-            <button id="btn-window" class="control-btn btn-white">Fenêtre</button>
-            <button id="btn-camera" class="control-btn btn-red">Caméras</button>
+            <button id="btn-window" class="control-btn btn-white" title="Touche F">Fenêtre</button>
+            <button id="btn-camera" class="control-btn btn-red" title="Barre d'espace">Caméras</button>
         </div>
 
     </main>
@@ -237,8 +194,8 @@
     ====================================================== -->
     <main id="camera-system" class="hidden">
 
-        <!-- Flux de la caméra active. Sa src est mise à jour par updateCameraFeed(). -->
-        <img id="cam-feed-img" src="" alt="Camera Feed" class="office-bg">
+        <!-- Flux de la caméra active. Son image est choisie par js/scenes.js. -->
+        <img id="cam-feed-img" alt="Flux de la caméra" class="office-bg">
 
         <!-- Overlay de transition style VHS affiché 150ms lors du changement de caméra -->
         <div id="cam-transition" class="hidden"></div>
@@ -246,13 +203,13 @@
         <!-- Bouton "Ouvrir la Porte" : visible uniquement sur la caméra int_01
              (salle des serveurs). Grisé (.disabled) si la porte est déjà ouverte
              ou si Golden Fabron est actif. -->
-        <button id="btn-open-server" class="control-btn btn-white hidden">Ouvrir Porte</button>
+        <button id="btn-open-server" class="control-btn btn-white hidden" title="Touche E">Ouvrir Porte</button>
 
         <!-- Minimap interactive (Plan de l'IUT).
              Chaque .room-box et .room-divider est positionné en absolu
              via des styles inline pour coller au plan réel du bâtiment.
              Les .stair-h et .stair-v représentent les escaliers (motif hachuré).
-             Les .cam-btn sont cliquables et appellent updateCameraFeed(). -->
+             Les .cam-btn changent de caméra (js/night.js). -->
         <div id="minimap">
             <h3>PLAN DE L'IUT</h3>
             <div class="map-grid">
@@ -267,7 +224,7 @@
                 <div class="room-divider" style="left: 60%; top: 12%; height: 60%;"></div>
                 <div class="room-label" style="left: 31%; top: 14%;">3ème Étage</div>
                 <div class="room-label" style="left: 46%; top: 14%;">2ème Étage</div>
-                <div class="room-label" style="left: 61%; top: 14%;">1ère Étage</div>
+                <div class="room-label" style="left: 61%; top: 14%;">1er Étage</div>
                 <div class="room-box"   style="left: 80%; top: 12%; width: 16%; height: 40%;"></div>
                 <div class="room-label" style="left: 81%; top: 14%; font-size: 1rem; width: 14%; word-wrap: break-word;">Rez-de-chaussée</div>
 
@@ -351,35 +308,60 @@
     <!-- Modale d'authentification (connexion / inscription) -->
     <div id="auth-modal" class="modal hidden">
         <div class="modal-content auth-content">
-            <button id="btn-close-auth" class="close-btn">X</button>
+            <button class="close-btn" aria-label="Fermer">X</button>
             <h2>IDENTIFICATION</h2>
-            <div class="auth-form">
-                <input type="text"     id="auth-username" placeholder="Nom du Gardien" autocomplete="off">
-                <input type="password" id="auth-password" placeholder="Mot de passe">
+            <form id="auth-form" class="auth-form">
+                <input type="text" id="auth-username" placeholder="Nom du Gardien" aria-label="Nom du Gardien" autocomplete="username" maxlength="20" required>
+                <input type="password" id="auth-password" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password" minlength="4" required>
                 <div class="auth-buttons">
-                    <button id="btn-submit-login"    class="form-btn">Se Connecter</button>
-                    <button id="btn-submit-register" class="form-btn">S'inscrire</button>
+                    <button value="login" class="form-btn">Se Connecter</button>
+                    <button value="register" class="form-btn">S'inscrire</button>
                 </div>
-                <p id="auth-message" class="error-msg"></p>
-            </div>
+                <p id="auth-message" class="error-msg" role="alert"></p>
+            </form>
         </div>
     </div>
 
     <!-- Modale du classement global -->
     <div id="leaderboard-modal" class="modal hidden">
         <div class="modal-content">
-            <button id="btn-close-leaderboard" class="close-btn">X</button>
+            <button class="close-btn" aria-label="Fermer">X</button>
             <h2>LEADERBOARD</h2>
             <table id="score-table">
                 <thead>
-                    <tr><th>Rang</th><th>Joueur</th><th>Score</th></tr>
+                    <tr><th>Rang</th><th>Joueur</th><th>Nuit max</th><th>Score</th></tr>
                 </thead>
                 <tbody id="score-body">
-                    <!-- Rempli dynamiquement par fetchLeaderboard() -->
+                    <!-- Rempli par js/menu.js -->
                 </tbody>
             </table>
         </div>
     </div>
+
+
+    <!-- Consignes de sécurité : règles et commandes -->
+    <div id="rules-modal" class="modal hidden">
+        <div class="modal-content rules">
+            <button class="close-btn" aria-label="Fermer">X</button>
+            <h2>CONSIGNES</h2>
+            <p>Tenez de minuit à 6 h : une heure dure une minute.</p>
+            <ul>
+                <li><b>Bluebear</b> et <b>Oneeyed</b> arrivent à droite, <b>Redbear</b> à gauche. Gardez la porte fermée trois secondes : ils repartent.</li>
+                <li><b>Burncap</b> grimpe jusqu'à la fenêtre. Observé sur EXT 1, il n'ose plus monter ; arrivé en haut, vos regards l'énervent.</li>
+                <li>Chaque issue fermée fait monter la température. À 100 %, le disjoncteur saute.</li>
+                <li>La porte des serveurs (INT 1) se referme toute seule : rouvrez-la vite.</li>
+            </ul>
+            <table class="keys">
+                <tr><td><kbd>Q</kbd> <kbd>D</kbd></td><td>Porte gauche, porte droite</td></tr>
+                <tr><td><kbd>Espace</kbd></td><td>Caméras ; à la fenêtre, ouvrir ou fermer</td></tr>
+                <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Changer de caméra</td></tr>
+                <tr><td><kbd>F</kbd></td><td>Aller à la fenêtre et en revenir</td></tr>
+                <tr><td><kbd>E</kbd></td><td>Rouvrir la porte des serveurs</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <button id="btn-mute" aria-label="Couper le son">🔊</button>
 
 
     <!-- =====================================================
@@ -392,14 +374,8 @@
          - .golden-active  : Easter egg Golden Fabron (fond noir, tremblement statique)
     ====================================================== -->
     <div id="jumpscare-container">
-        <!-- Vidéo de parasite statique (optionnelle, masquée par défaut).
-             Peut être activée pour un effet de glitch supplémentaire. -->
-        <video id="jumpscare-static-video" playsinline muted loop
-            style="position: absolute; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0.5; display: none;">
-            <source src="assets/videos/jumpscare_static.mp4" type="video/mp4">
-        </video>
         <!-- Image du monstre, opacité 0 par défaut, animée par CSS au déclenchement -->
-        <img id="jumpscare-img" src="" alt="Jumpscare" style="position: relative; z-index: 2;">
+        <img id="jumpscare-img" alt="" style="position: relative; z-index: 2;">
     </div>
 
 
@@ -412,6 +388,6 @@
     <div id="fade-overlay"></div>
 
 
-    <script src="main.js"></script>
+    <script type="module" src="main.js"></script>
 </body>
 </html>

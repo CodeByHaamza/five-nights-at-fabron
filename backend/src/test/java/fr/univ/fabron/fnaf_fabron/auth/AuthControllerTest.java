@@ -1,24 +1,26 @@
 package fr.univ.fabron.fnaf_fabron.auth;
 
-import fr.univ.fabron.fnaf_fabron.player.Player;
-import fr.univ.fabron.fnaf_fabron.player.PlayerRepository;
-import fr.univ.fabron.fnaf_fabron.score.Score;
-import fr.univ.fabron.fnaf_fabron.score.ScoreRepository;
+import java.util.Optional;
+import java.util.Set;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Optional;
+import fr.univ.fabron.fnaf_fabron.auth.AuthController.AuthRequest;
+import fr.univ.fabron.fnaf_fabron.player.Player;
+import fr.univ.fabron.fnaf_fabron.player.PlayerRepository;
+import fr.univ.fabron.fnaf_fabron.score.Score;
+import fr.univ.fabron.fnaf_fabron.score.ScoreRepository;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -27,76 +29,65 @@ class AuthControllerTest {
 
     @Mock private PlayerRepository playerRepository;
     @Mock private ScoreRepository scoreRepository;
+    @Mock private PlayerRegistration registration;
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private JwtUtil jwtUtil;
 
-    @InjectMocks
     private AuthController authController;
-
-    private Player mockPlayer;
+    private Player player;
 
     @BeforeEach
     void setUp() {
-        mockPlayer = new Player();
-        mockPlayer.setId(1L);
-        mockPlayer.setUsername("Nathan");
-        mockPlayer.setPassword("hashedPassword");
-        mockPlayer.setCurrentNight(2);
+        authController = new AuthController(playerRepository, scoreRepository, registration,
+                passwordEncoder, jwtUtil, new DevPlayers(Set.of()));
+        player = new Player();
+        player.setId(1L);
+        player.setUsername("Nathan");
+        player.setPassword("hashedPassword");
+        player.setCurrentNight(2);
     }
 
     @Test
-    @DisplayName("Login : Succès si les identifiants sont corrects")
-    void login_ShouldReturnToken_WhenCredentialsAreValid() {
-        // Arrange
-        AuthController.AuthRequest request = new AuthController.AuthRequest("Nathan", "password123");
-        
-        when(playerRepository.findByUsername("Nathan")).thenReturn(Optional.of(mockPlayer));
+    @DisplayName("Connexion : le jeton et la progression sont renvoyés")
+    void loginReturnsTokenAndProgress() {
+        when(playerRepository.findByUsername("Nathan")).thenReturn(Optional.of(player));
         when(passwordEncoder.matches("password123", "hashedPassword")).thenReturn(true);
         when(jwtUtil.generateToken("Nathan")).thenReturn("fake-jwt-token");
-        
-        Score mockScore = new Score(mockPlayer, 5000, 3);
-        when(scoreRepository.findById(1L)).thenReturn(Optional.of(mockScore));
+        when(scoreRepository.findById(1L)).thenReturn(Optional.of(new Score(player, 5000, 3)));
 
-        // Act
-        ResponseEntity<?> response = authController.login(request);
+        var response = authController.login(new AuthRequest("Nathan", "password123"));
 
-        // Assert
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        AuthController.AuthResponse authResponse = (AuthController.AuthResponse) response.getBody();
-        assertNotNull(authResponse);
-        assertEquals("fake-jwt-token", authResponse.token());
-        assertEquals("Nathan", authResponse.username());
-        assertEquals(3, authResponse.maxNight());
+        assertEquals(new AuthController.AuthResponse("fake-jwt-token", "Nathan", 3, 5000, 2, false), response);
     }
 
     @Test
-    @DisplayName("Login : Erreur 401 si le mot de passe est faux")
-    void login_ShouldReturn401_WhenPasswordIsWrong() {
-        // Arrange
-        AuthController.AuthRequest request = new AuthController.AuthRequest("Nathan", "wrongPass");
-        when(playerRepository.findByUsername("Nathan")).thenReturn(Optional.of(mockPlayer));
+    @DisplayName("Connexion : 401 si le mot de passe est faux")
+    void loginRejectsWrongPassword() {
+        when(playerRepository.findByUsername("Nathan")).thenReturn(Optional.of(player));
         when(passwordEncoder.matches("wrongPass", "hashedPassword")).thenReturn(false);
 
-        // Act
-        ResponseEntity<?> response = authController.login(request);
-
-        // Assert
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Identifiants incorrects !", response.getBody());
+        assertRefused(HttpStatus.UNAUTHORIZED, () -> authController.login(new AuthRequest("Nathan", "wrongPass")));
     }
 
     @Test
-    @DisplayName("Register : Erreur 400 si le pseudo est déjà pris")
-    void register_ShouldReturn400_WhenUsernameExists() {
-        // Arrange
-        AuthController.AuthRequest request = new AuthController.AuthRequest("Nathan", "password");
-        when(playerRepository.findByUsername("Nathan")).thenReturn(Optional.of(mockPlayer));
+    @DisplayName("Inscription : 400 si le pseudo est déjà pris")
+    void registerRejectsKnownUsername() {
+        when(playerRepository.findByUsername("Nathan")).thenReturn(Optional.of(player));
 
-        // Act
-        ResponseEntity<?> response = authController.register(request);
+        assertRefused(HttpStatus.BAD_REQUEST, () -> authController.register(new AuthRequest("Nathan", "password")));
+    }
 
-        // Assert
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertEquals("Nom d'utilisateur déjà pris !", response.getBody());
+    @Test
+    @DisplayName("Inscription : 400 aussi quand deux joueurs prennent le même pseudo au même instant")
+    void registerHandlesSimultaneousSignups() {
+        when(playerRepository.findByUsername("Nathan")).thenReturn(Optional.empty());
+        when(registration.register(any(), any())).thenThrow(new DataIntegrityViolationException("doublon"));
+
+        assertRefused(HttpStatus.BAD_REQUEST, () -> authController.register(new AuthRequest("Nathan", "password")));
+    }
+
+    private static void assertRefused(HttpStatus expected, Runnable call) {
+        var error = assertThrows(ResponseStatusException.class, call::run);
+        assertEquals(expected, error.getStatusCode());
     }
 }

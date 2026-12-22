@@ -6,58 +6,53 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  backend-tests:
-    name: Build & Tests JUnit 5 (Spring Boot 3.2)
+  backend:
+    name: Tests du serveur (JUnit 5)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
           cache: maven
-      - name: Executer la suite de tests JUnit 5 (H2 in-memory)
-        run: |
-          chmod +x mvnw
-          ./mvnw test -B
+      - run: chmod +x mvnw && ./mvnw -B test
 
-  sql-check:
-    name: Validation schema MariaDB
-    runs-on: ubuntu-latest
-    services:
-      mariadb:
-        image: mariadb:11.4
-        env:
-          MARIADB_DATABASE: fnaf_fabron
-          MARIADB_USER: fnaf_user
-          MARIADB_PASSWORD: fnaf_password
-          MARIADB_ROOT_PASSWORD: root_secret
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="healthcheck.sh --connect --innodb_initialized"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=20
-    steps:
-      - uses: actions/checkout@v4
-      - name: Importer backend/sql/init_database.sql
-        run: |
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends mariadb-client
-          mariadb --protocol=tcp -h 127.0.0.1 -u fnaf_user -pfnaf_password fnaf_fabron < backend/sql/init_database.sql
-
-  docker:
-    name: Build Docker Image Backend
+  frontend:
+    name: Tests du navigateur (Node)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Construire l'image Docker backend
-        run: docker build -t fnaf-fabron-backend:ci ./backend
+      - uses: actions/checkout@v7
+      - run: node --test frontend/tests/*.test.js
+
+  installation:
+    name: Installation complète (Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Installer le jeu comme sur un poste neuf
+        run: docker compose up -d --build --wait
+      - name: Le classement est rempli et une nuit démarre
+        run: |
+          set -euo pipefail
+          api=http://localhost:3000/api
+          json='Content-Type: application/json'
+          curl -fsS http://localhost:3000/ | grep -q 'Five Nights at Fabron'
+          curl -fsS "$api/leaderboard" | jq -e 'length == 3'
+          token=$(curl -fsS -H "$json" -d '{"username":"Nouveau","password":"secret"}' "$api/auth/register" | jq -er .token)
+          curl -fsS -H "$json" -H "Authorization: Bearer $token" -d '{}' "$api/game/start" | jq -e '.night == 1'
+          curl -fsS -H "$json" -H "Authorization: Bearer $token" -d '{}' "$api/game/state" | jq -e '.status == "PLAYING"'
+      - name: Journaux
+        if: failure()
+        run: docker compose logs
