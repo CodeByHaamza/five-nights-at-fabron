@@ -24,6 +24,8 @@
 - Le jeu et l'API partagent la même adresse grâce à nginx. Les autres sites n'ont plus accès à l'API.
 - Sans `JWT_SECRET`, le secret est aléatoire. Outils de développement réservés à `DEV_PLAYERS`.
 - Spring Boot 3.5 et pilote MariaDB.
+- Images de 185 Mo ramenées à 6 Mo : une caméra ne reste plus noire au premier regard.
+- README illustré par le vrai jeu, avec un plan animé des trajets.
 
 ### Retiré
 - L'export de la base de l'IUT, avec ses vrais comptes, est remplacé par un schéma et des comptes de démonstration.
