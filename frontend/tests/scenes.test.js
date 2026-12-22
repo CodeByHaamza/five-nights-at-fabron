@@ -49,7 +49,7 @@ test('les images racontent la bonne histoire', () => {
     const office = (doors, positions) => officeImage({
         leftDoorClosed: false, rightDoorClosed: false, ...doors, positions: { ...SPAWN_POSITIONS, ...positions },
     });
-    assert.match(office({}, {}), /desk_open\.png$/);
+    assert.match(office({}, {}), /desk_open\.webp$/);
     assert.match(office({}, { Redbear: 'porte_gauche', Oneeyed: 'porte_droite' }), /desk_open_redbear_left_oneeyed_right/);
     assert.match(office({ leftDoorClosed: true }, { Redbear: 'porte_gauche' }), /desk_left_closed\.webp$/);
     assert.match(office({ rightDoorClosed: true }, { Redbear: 'porte_gauche' }), /desk_right_closed_redbear_left/);

@@ -18,7 +18,7 @@ export function officeImage({ leftDoorClosed, rightDoorClosed, positions }) {
     const doors = leftDoorClosed ? 'left_closed' : rightDoorClosed ? 'right_closed' : 'open';
 
     const name = `desk_${doors}${left}${right}`;
-    return officeScene(name === 'desk_open' ? 'desk_open.png' : `${name}.webp`);
+    return officeScene(`${name}.webp`);
 }
 
 export const windowImage = (closed) => `img/office/window/window_${closed ? 'closed' : 'open'}.webp`;
