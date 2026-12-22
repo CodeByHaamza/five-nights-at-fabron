@@ -2,7 +2,7 @@
 
 <img src="assets/banner.svg" alt="Five Nights at Fabron : les cinq monstres dans la pénombre, puis seulement leurs yeux" width="100%">
 
-<br><br>
+<br>
 
 <a href="https://iut.univ-cotedazur.fr/"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo-iut-dark.png">
@@ -14,19 +14,13 @@
   <img src="assets/logo-uca-light.png" alt="Université Côte d'Azur" height="42">
 </picture></a>
 
-<br>
-
 <sub>Projet client-serveur, <b>BUT 2 Informatique</b>, IUT Nice Côte d'Azur</sub>
-
-<br><br>
 
 <a href="https://github.com/CodeByHaamza/five-nights-at-fabron/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/CodeByHaamza/five-nights-at-fabron/ci.yml?branch=main&style=for-the-badge&labelColor=12061a&label=CI&color=4cc26b" alt="État de la CI"></a>
 <img src="https://img.shields.io/badge/Java_17-serveur-ff4a4a?style=for-the-badge&labelColor=12061a&logo=openjdk&logoColor=white" alt="Serveur en Java 17">
 <img src="https://img.shields.io/badge/Spring_Boot_3.5-API-b45cff?style=for-the-badge&labelColor=12061a&logo=springboot&logoColor=white" alt="API Spring Boot 3.5">
 <img src="https://img.shields.io/badge/JavaScript-sans_bibliothèque-ffc74f?style=for-the-badge&labelColor=12061a&logo=javascript&logoColor=white" alt="JavaScript sans bibliothèque">
 <img src="https://img.shields.io/badge/MariaDB_11-données-62b4ff?style=for-the-badge&labelColor=12061a&logo=mariadb&logoColor=white" alt="MariaDB 11">
-
-<br><br>
 
 **[Jouer](#jouer)** · **[La nuit](#la-nuit)** · **[Les monstres](#les-monstres)** · **[Sous le capot](#sous-le-capot)** · **[Tests](#tests)** · **[L'équipe](#léquipe)**
 
