@@ -34,7 +34,7 @@
   <img src="https://img.shields.io/github/actions/workflow/status/CodeByHaamza/five-nights-at-fabron/ci.yml?branch=main&style=for-the-badge&label=CI%20%2B%20JUnit%205&labelColor=090204&color=dc2626" alt="CI">
 </a>
 <img src="https://img.shields.io/badge/Java-17-dc2626?style=for-the-badge&labelColor=090204&logo=openjdk&logoColor=white" alt="Java 17">
-<img src="https://img.shields.io/badge/Spring%20Boot-3.2.4-991b1b?style=for-the-badge&labelColor=090204&logo=springboot&logoColor=white" alt="Spring Boot">
+<img src="https://img.shields.io/badge/Spring%20Boot-3.5-991b1b?style=for-the-badge&labelColor=090204&logo=springboot&logoColor=white" alt="Spring Boot">
 <img src="https://img.shields.io/badge/JWT-HMAC256-7f1d1d?style=for-the-badge&labelColor=090204" alt="JWT">
 <img src="https://img.shields.io/badge/Docker-Compose-1e293b?style=for-the-badge&labelColor=090204&logo=docker&logoColor=white" alt="Docker">
 <img src="https://img.shields.io/badge/Server--Auth-RAM%20Anti--Triche-b91c1c?style=for-the-badge&labelColor=090204" alt="Server-Authoritative">
@@ -146,12 +146,18 @@
 
 ## `// ARCHITECTURE SERVER-AUTHORITATIVE (SPRING BOOT + JWT)`
 
-Toute la logique critique s'exécute côté serveur en **RAM thread-safe** (`ConcurrentHashMap` + ticks serveur) : il est impossible de falsifier les portes, la batterie ou l'heure de survie depuis le navigateur.
+Le serveur simule chaque nuit **seconde par seconde** : monstres, température, porte des serveurs et heure. Le navigateur envoie des gestes et affiche le résultat.
+
+- **Se taire ne sauve pas** : à la requête suivante, le serveur rejoue tout le temps écoulé.
+- **Recharger la page non plus** : la nuit en cours reprend là où elle en est.
+- **Une nuit compte une seule fois**, même si deux requêtes arrivent ensemble.
+
+Règles détaillées et rôle de chaque classe : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ```text
   [Client Vanilla JS]  ─── Fetch + Bearer JWT ──▶  [Spring Security Stateless]
      · Effets CRT / Scanlines                         · JwtUtil (@Value jwt.secret)
-     · Audio spatial & Jumpscares                     · GameEngineService (IA + Ticks)
+     · Sons & Jumpscares                              · GameEngineService (une nuit = 360 s simulées)
      · Polling /api/game/state                        · MariaDB 11 (Prod) / H2 (Tests)
 ```
 
@@ -167,8 +173,9 @@ Toute la logique critique s'exécute côté serveur en **RAM thread-safe** (`Con
 
 </div>
 
-- **Backend (`backend/`)** : Java 17, Spring Boot 3.2.4, API REST JSON (`/api/auth/*`, `/api/game/*`, `/api/scores/leaderboard`, `/api/health`), BCrypt + JWT HMAC256, JPA/Hibernate.
-- **Tests (`make test`)** : 7 suites JUnit 5 sur base H2 en mémoire (`AuthControllerTest`, `JwtUtilTest`, `SecurityConfigTest`, `PlayerRepositoryTest`, `GameEngineServiceTest`, `GameStateTest`, `ScoreControllerTest`).
+- **Backend (`backend/`)** : Java 17, Spring Boot 3.5, API REST JSON (`/api/auth/*`, `/api/game/*`, `/api/leaderboard`, `/api/health`), BCrypt + JWT HMAC256, JPA/Hibernate.
+- **Frontend (`frontend/`)** : modules ES sans dépendance ni compilation, servis par nginx sur la même adresse que l'API.
+- **Tests (`make test`)** : 10 suites JUnit 5 sur base H2 en mémoire (moteur de nuit, API, droits, enregistrement) et 4 tests Node qui vérifient que chaque situation a son image et ses sons. La CI installe aussi le jeu complet avec Docker.
 - **Livrables (`docs/`)** : cahier des charges officiel (`Mini-projet___Jeu_Vidéo_Web_Client_serveur.pdf`), rapport complet (`Rapport — Five Nights at Fabron.pdf`) et schémas UML.
 
 </details>
@@ -179,9 +186,21 @@ Toute la logique critique s'exécute côté serveur en **RAM thread-safe** (`Con
 
 ```bash
 cp .env.example .env
-make up        # Lance Frontend (:3000) + Backend Spring Boot (:8080) + MariaDB 11
-make test      # Exécute les suites JUnit 5 sans BDD externe (H2 in-memory)
+make up        # http://localhost:3000 (API sur :8080, MariaDB sur :3307)
+make test      # Tests du serveur (H2 en mémoire) et du navigateur (Node 20+)
 ```
+
+Trois comptes de démonstration remplissent le classement : `Gardien de nuit`, `Veilleuse` et `Stagiaire`, mot de passe `demo1234`.
+
+| Touche | Action |
+|:---:|---|
+| <kbd>Q</kbd> <kbd>D</kbd> | Porte gauche, porte droite |
+| <kbd>Espace</kbd> | Caméras ; à la fenêtre, l'ouvrir ou la fermer |
+| <kbd>←</kbd> <kbd>→</kbd> | Changer de caméra |
+| <kbd>F</kbd> | Aller à la fenêtre et en revenir |
+| <kbd>E</kbd> | Rouvrir la porte des serveurs |
+
+Pour les outils de développement (choisir sa nuit, déplacer un monstre), inscrivez un compte puis ajoutez son pseudo à `DEV_PLAYERS` dans `.env`.
 
 ---
 
