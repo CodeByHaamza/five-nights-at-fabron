@@ -2,7 +2,6 @@ services:
 
   db:
     image: mariadb:11.4
-    container_name: fnaf_db
     restart: unless-stopped
     environment:
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-root_secret}
@@ -10,9 +9,10 @@ services:
       MARIADB_USER: ${MARIADB_USER:-fnaf_user}
       MARIADB_PASSWORD: ${MARIADB_PASSWORD:-fnaf_password}
     ports:
-      - "3307:3306"
+      - "127.0.0.1:${DB_PORT:-3307}:3306"
     volumes:
       - fnaf_db_data:/var/lib/mysql
+      - ./backend/sql/init_database.sql:/docker-entrypoint-initdb.d/init_database.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
@@ -21,33 +21,38 @@ services:
 
   backend:
     build: ./backend
-    container_name: fnaf_backend
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${MARIADB_DATABASE:-fnaf_fabron}?serverTimezone=UTC
+      SPRING_DATASOURCE_URL: jdbc:mariadb://db:3306/${MARIADB_DATABASE:-fnaf_fabron}
       SPRING_DATASOURCE_USERNAME: ${MARIADB_USER:-fnaf_user}
       SPRING_DATASOURCE_PASSWORD: ${MARIADB_PASSWORD:-fnaf_password}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      JWT_SECRET: ${JWT_SECRET:-dev-only-fnaf-fabron-secret-change-in-prod}
+      JWT_SECRET: ${JWT_SECRET:-}
+      DEV_PLAYERS: ${DEV_PLAYERS:-}
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/health || exit 1"]
-      interval: 15s
+      interval: 5s
       timeout: 5s
       retries: 10
     ports:
-      - "8080:8080"
+      - "127.0.0.1:${API_PORT:-8080}:8080"
 
   frontend:
-    image: nginx:alpine
-    container_name: fnaf_frontend
+    image: nginx:1.27-alpine
     restart: unless-stopped
     volumes:
       - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     ports:
-      - "3000:80"
+      - "${WEB_PORT:-3000}:80"
     depends_on:
       backend:
         condition: service_healthy
