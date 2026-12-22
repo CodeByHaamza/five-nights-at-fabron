@@ -51,11 +51,11 @@ public class SecurityConfigTest {
     }
 
     @Test
-    @DisplayName("Toute route non déclarée doit renvoyer une erreur 401 ou 403 (Accès refusé)")
+    @DisplayName("Toute route non déclarée exige un jeton (401)")
     void testSecuredEndpoint_ShouldReturnUnauthorized() throws Exception {
         // Act & Assert
         // On essaie d'accéder à une fausse route sécurisée sans Token
         mockMvc.perform(get("/api/route-secrete-inexistante"))
-               .andExpect(status().isForbidden()); // Sans token valide, Spring Security bloque l'accès
+               .andExpect(status().isUnauthorized());
     }
 }

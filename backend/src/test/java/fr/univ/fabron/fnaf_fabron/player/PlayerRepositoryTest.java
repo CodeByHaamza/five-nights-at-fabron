@@ -15,10 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * @DataJpaTest charge uniquement le contexte lié à la base de données 
  * (plus rapide et isolé du reste de l'application).
  */
-@DataJpaTest(properties = {
-    "spring.jpa.hibernate.ddl-auto=create-drop",
-    "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect"
-})
+@DataJpaTest
 class PlayerRepositoryTest {
 
     @Autowired

@@ -1,105 +1,98 @@
 package fr.univ.fabron.fnaf_fabron.auth;
 
-import java.util.Optional;
-import org.springframework.http.ResponseEntity;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Pattern;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import fr.univ.fabron.fnaf_fabron.player.Player;
 import fr.univ.fabron.fnaf_fabron.player.PlayerRepository;
 import fr.univ.fabron.fnaf_fabron.score.Score;
 import fr.univ.fabron.fnaf_fabron.score.ScoreRepository;
 
-/**
- * Contrôleur REST gérant l'authentification des joueurs (Inscription et Connexion).
- */
+/** Inscription et connexion des joueurs. */
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
 public class AuthController {
+
+    private static final Pattern USERNAME = Pattern.compile("[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]{1,19}");
+    private static final int MIN_PASSWORD_LENGTH = 4;
+    /** BCrypt ignore ce qui dépasse 72 octets. */
+    private static final int MAX_PASSWORD_BYTES = 72;
 
     private final PlayerRepository playerRepository;
     private final ScoreRepository scoreRepository;
+    private final PlayerRegistration registration;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final DevPlayers devPlayers;
 
-    public AuthController(PlayerRepository playerRepository, ScoreRepository scoreRepository, 
-                          PasswordEncoder passwordEncoder, JwtUtil jwtUtil) {
+    public AuthController(PlayerRepository playerRepository, ScoreRepository scoreRepository,
+                          PlayerRegistration registration, PasswordEncoder passwordEncoder, JwtUtil jwtUtil,
+                          DevPlayers devPlayers) {
         this.playerRepository = playerRepository;
         this.scoreRepository = scoreRepository;
+        this.registration = registration;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
+        this.devPlayers = devPlayers;
     }
 
-    /**
-     * Inscrit un nouveau joueur dans la base de données.
-     * * @param request Les identifiants envoyés par le client (DTO).
-     * @return ResponseEntity contenant les données du joueur ou un message d'erreur.
-     */
+    public record AuthRequest(String username, String password) { }
+
+    public record AuthResponse(String token, String username, int maxNight, int bestScore, int currentNight, boolean dev) { }
+
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody AuthRequest request) {
-        if (request == null || request.username() == null || request.username().isBlank()
-                || request.password() == null || request.password().length() < 4) {
-            return ResponseEntity.badRequest().body("Pseudo requis et mot de passe d'au moins 4 caractères.");
+    public AuthResponse register(@RequestBody AuthRequest request) {
+        String username = clean(request.username());
+        if (!USERNAME.matcher(username).matches()) {
+            throw badRequest("Pseudo de 2 à 20 caractères : lettres, chiffres, espaces, points et tirets.");
         }
-        // 1. Vérification si l'utilisateur existe déjà
-        if (playerRepository.findByUsername(request.username().trim()).isPresent()) {
-            return ResponseEntity.badRequest().body("Nom d'utilisateur déjà pris !");
+        if (!isAcceptable(request.password())) {
+            throw badRequest("Mot de passe de 4 à 72 caractères.");
         }
-        
-        // 2. Création et sauvegarde du joueur (avec mot de passe haché)
-        Player player = new Player();
-        player.setUsername(request.username());
-        player.setPassword(passwordEncoder.encode(request.password()));
-        player.setCurrentNight(1); // On commence toujours à la nuit 1
-        player = playerRepository.save(player); 
-        
-        // 3. Initialisation du score
-        Score initialScore = new Score(player, 0, 1);
-        scoreRepository.save(initialScore);
-        
-        // 4. Génération du token et réponse
-        String token = jwtUtil.generateToken(player.getUsername());
-        return ResponseEntity.ok(new AuthResponse(token, player.getUsername(), 1, 0, 1));
+        if (playerRepository.findByUsername(username).isPresent()) throw usernameTaken();
+
+        try {
+            Score score = registration.register(username, passwordEncoder.encode(request.password()));
+            return respond(score.getPlayer(), score);
+        } catch (DataIntegrityViolationException simultaneous) {
+            throw usernameTaken(); // Deux inscriptions au même instant : la base tranche.
+        }
     }
 
-    /**
-     * Authentifie un joueur existant et lui délivre un token JWT.
-     * * @param request Les identifiants envoyés par le client (DTO).
-     * @return ResponseEntity contenant le token et l'état de progression, ou une erreur 401.
-     */
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody AuthRequest request) {
-        Optional<Player> playerOpt = playerRepository.findByUsername(request.username());
-        
-        // Vérifie que le joueur existe ET que le mot de passe correspond au hash en BDD
-        if (playerOpt.isPresent() && passwordEncoder.matches(request.password(), playerOpt.get().getPassword())) {
-            Player player = playerOpt.get();
-            String token = jwtUtil.generateToken(player.getUsername());
-
-            // Récupère le score, ou le crée dynamiquement s'il manque
-            Score playerScore = scoreRepository.findById(player.getId())
-                    .orElse(new Score(player, 0, 1)); 
-
-            return ResponseEntity.ok(new AuthResponse(
-                    token, 
-                    player.getUsername(), 
-                    playerScore.getMaxNight(), 
-                    playerScore.getScoreValue(), 
-                    player.getCurrentNight()
-            ));
-        }
-        
-        // 401 Unauthorized
-        return ResponseEntity.status(401).body("Identifiants incorrects !");
+    public AuthResponse login(@RequestBody AuthRequest request) {
+        Player player = playerRepository.findByUsername(clean(request.username()))
+                .filter(found -> request.password() != null
+                        && passwordEncoder.matches(request.password(), found.getPassword()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants incorrects !"));
+        Score score = scoreRepository.findById(player.getId()).orElseGet(() -> new Score(player, 0, 1));
+        return respond(player, score);
     }
 
-    // --- REFACTORING : Utilisation des "Records" Java 17 ---
-    // Les records génèrent automatiquement les getters, constructeurs, equals et hashCode !
-    
-    /** DTO pour les requêtes de connexion et d'inscription. */
-    public record AuthRequest(String username, String password) {}
+    private AuthResponse respond(Player player, Score score) {
+        return new AuthResponse(jwtUtil.generateToken(player.getUsername()), player.getUsername(),
+                score.getMaxNight(), score.getScoreValue(), player.getCurrentNight(), devPlayers.contains(player));
+    }
 
-    /** DTO pour la réponse renvoyée au front-end après une authentification réussie. */
-    public record AuthResponse(String token, String username, int maxNight, int bestScore, int currentNight) {}
+    private static String clean(String username) { return username == null ? "" : username.strip(); }
+
+    private static boolean isAcceptable(String password) {
+        return password != null && password.length() >= MIN_PASSWORD_LENGTH
+                && password.getBytes(StandardCharsets.UTF_8).length <= MAX_PASSWORD_BYTES;
+    }
+
+    private static ResponseStatusException usernameTaken() { return badRequest("Nom d'utilisateur déjà pris !"); }
+
+    private static ResponseStatusException badRequest(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+    }
 }

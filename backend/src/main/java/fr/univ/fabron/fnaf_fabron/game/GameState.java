@@ -1,90 +1,136 @@
 package fr.univ.fabron.fnaf_fabron.game;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.random.RandomGenerator;
 
 /**
- * Représente l'état instantané d'une partie (portes, caméras, monstres).
+ * Une nuit de garde, simulée seconde par seconde.
+ *
+ * <p>La nuit possède sa propre horloge ({@link #now()}, en millisecondes depuis minuit).
+ * {@link #advanceTo(long)} rejoue toutes les secondes écoulées depuis le dernier appel : un client
+ * qui cesse d'interroger le serveur retrouve donc les monstres là où ils seraient arrivés.
+ *
+ * <p>La classe n'est pas synchronisée : {@link GameEngineService} garantit qu'un seul thread à la
+ * fois manipule une partie.
  */
 public class GameState {
-    private boolean rightDoorClosed = false;
-    private boolean leftDoorClosed = false;
-    private boolean windowClosed = false;
+
+    public enum Status { PLAYING, JUMPSCARE, WON }
+
+    public static final int SECONDS_PER_HOUR = 60;
+    public static final int NIGHT_HOURS = 6;
+    public static final long NIGHT_MILLIS = NIGHT_HOURS * SECONDS_PER_HOUR * 1000L;
+
+    /** Au-delà de cette nuit, la difficulté n'augmente plus. */
+    static final int MAX_DIFFICULTY = 10;
+    private static final long TICK_MILLIS = 1000;
+
+    private final int nightLevel;
+    private final RandomGenerator random;
+    private final Map<String, Animatronic> animatronics = new LinkedHashMap<>();
+    private final PowerRoom powerRoom;
+
+    private long now = 0;
+    private Status status = Status.PLAYING;
+    private String jumpscareAnimatronic;
+
+    private boolean leftDoorClosed;
+    private boolean rightDoorClosed;
+    private boolean windowClosed;
     private String currentCamera = "";
-    
-    private boolean gameOver = false;
-    private String jumpscareAnimatronic = null;
-    
-    private final Map<String, Animatronic> animatronics = new ConcurrentHashMap<>();
 
-    /** File d'attente des événements sonores à renvoyer au Front-end. */
-    private final List<String> events = Collections.synchronizedList(new ArrayList<>());
+    /** Sons à jouer côté client, vidés à chaque synchronisation. */
+    private final List<String> events = new ArrayList<>();
 
-    public GameState(int nightLevel) {
-        // QDev : Cette instanciation "en dur" viole le principe Ouvert/Fermé (SOLID).
-        // Si le jeu grandit, une classe 'AnimatronicFactory' serait recommandée.
-        animatronics.put("Bluebear", new Bluebear(nightLevel));
-        animatronics.put("Redbear", new Redbear(nightLevel));
-        animatronics.put("Burncap", new Burncap(nightLevel)); 
-        animatronics.put("Oneeyed", new Oneeyed(nightLevel));
+    public GameState(int nightLevel, RandomGenerator random) {
+        this.nightLevel = nightLevel;
+        this.random = random;
+        this.powerRoom = new PowerRoom(nightLevel, random);
+        int aiLevel = Math.min(nightLevel, MAX_DIFFICULTY);
+        for (Animatronic animatronic : List.of(
+                new Bluebear(aiLevel, random),
+                new Redbear(aiLevel, random),
+                new Oneeyed(aiLevel, random),
+                new Burncap(aiLevel, random))) {
+            animatronics.put(animatronic.getName(), animatronic);
+        }
     }
 
-    /** Demande à tous les animatroniques de calculer leurs mouvements. */
-    public void updateAll() {
-        if (gameOver) return;
-        animatronics.values().forEach(anim -> anim.update(this));
+    /** Rejoue la nuit jusqu'à l'instant donné (en millisecondes depuis minuit), ou jusqu'à sa fin. */
+    public void advanceTo(long elapsedMillis) {
+        while (status == Status.PLAYING && now + TICK_MILLIS <= elapsedMillis) {
+            now += TICK_MILLIS;
+            tick();
+        }
     }
 
-    /**
-     * Gère les collisions : si deux monstres sont dans la même pièce,
-     * l'un d'eux est forcé de se déplacer à la pièce suivante.
-     * * @param mover L'animatronique initiant le mouvement.
-     */
-    public void handleCollision(Animatronic mover) {
+    private void tick() {
+        if (now >= NIGHT_MILLIS) {
+            status = Status.WON;
+            return;
+        }
+        powerRoom.tick(this);
+        for (Animatronic animatronic : animatronics.values()) {
+            if (status != Status.PLAYING) return;
+            animatronic.tick(this);
+        }
+    }
+
+    /** Applique les gestes du joueur. Pendant une coupure de courant, plus rien ne répond. */
+    public void apply(PlayerActions actions) {
+        if (actions == null || status != Status.PLAYING || powerRoom.isBlackout()) return;
+        if (actions.leftDoorClosed() != null) leftDoorClosed = actions.leftDoorClosed();
+        if (actions.rightDoorClosed() != null) rightDoorClosed = actions.rightDoorClosed();
+        if (actions.windowClosed() != null) windowClosed = actions.windowClosed();
+        if (actions.currentCamera() != null) currentCamera = actions.currentCamera();
+        if (Boolean.TRUE.equals(actions.openServerDoor())) powerRoom.openDoor();
+    }
+
+    /** Termine la nuit sur l'attaque d'un monstre. */
+    public void jumpscare(String animatronic) {
+        if (status != Status.PLAYING) return;
+        status = Status.JUMPSCARE;
+        jumpscareAnimatronic = animatronic;
+    }
+
+    /** Le monstre présent dans une pièce, hors celui qui pose la question. Le CROUS accueille tout le monde. */
+    Animatronic occupantOf(String room, Animatronic self) {
+        if (Animatronic.SPAWN.equals(room)) return null;
         for (Animatronic other : animatronics.values()) {
-            if (mover == other) continue;
-
-            String loc = mover.getCurrentLocation();
-            // L'extérieur et le bureau peuvent contenir plusieurs monstres sans collision
-            if (!loc.equals("ext_03") && !loc.equals("office") && loc.equals(other.getCurrentLocation())) {
-                other.forceMove(true, this);
-            }
+            if (other != self && other.getCurrentLocation().equals(room)) return other;
         }
+        return null;
     }
 
-    public boolean isOccupied(String location, Animatronic self) {
-        if (location.equals("ext_03") || location.equals("office")) return false;
-        for (Animatronic a : animatronics.values()) {
-            if (a != self && a.getCurrentLocation().equals(location)) return true;
-        }
-        return false;
+    boolean isAt(String animatronic, String room) {
+        return animatronics.get(animatronic).getCurrentLocation().equals(room);
     }
 
-    public void triggerEvent(String eventName) { events.add(eventName); }
+    void triggerEvent(String name) { events.add(name); }
 
     public List<String> consumeEvents() {
-        synchronized (events) {
-            List<String> copy = new ArrayList<>(events);
-            events.clear();
-            return copy;
-        }
+        List<String> copy = List.copyOf(events);
+        events.clear();
+        return copy;
     }
 
-    // --- Getters / Setters ---
-    public boolean isRightDoorClosed() { return rightDoorClosed; }
-    public void setRightDoorClosed(boolean val) { this.rightDoorClosed = val; }
-    public boolean isLeftDoorClosed() { return leftDoorClosed; }
-    public void setLeftDoorClosed(boolean val) { this.leftDoorClosed = val; }
-    public boolean isWindowClosed() { return windowClosed; }
-    public void setWindowClosed(boolean val) { this.windowClosed = val; }
-    public String getCurrentCamera() { return currentCamera; }
-    public void setCurrentCamera(String val) { this.currentCamera = val; }
-    public boolean isGameOver() { return gameOver; }
-    public void setGameOver(boolean val) { this.gameOver = val; }
+    /** L'heure affichée au joueur : 12, puis de 1 à 6. */
+    public int currentHour() {
+        int hour = (int) (now / 1000 / SECONDS_PER_HOUR);
+        return hour == 0 ? 12 : hour;
+    }
+
+    public long now() { return now; }
+    public int getNightLevel() { return nightLevel; }
+    public Status getStatus() { return status; }
     public String getJumpscareAnimatronic() { return jumpscareAnimatronic; }
-    public void setJumpscareAnimatronic(String name) { this.jumpscareAnimatronic = name; }
     public Map<String, Animatronic> getAnimatronics() { return animatronics; }
+    public PowerRoom getPowerRoom() { return powerRoom; }
+    public boolean isLeftDoorClosed() { return leftDoorClosed; }
+    public boolean isRightDoorClosed() { return rightDoorClosed; }
+    public boolean isWindowClosed() { return windowClosed; }
+    public String getCurrentCamera() { return currentCamera; }
 }
